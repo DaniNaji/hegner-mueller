@@ -80,8 +80,14 @@ export function NotificationProvider({ children }) {
       const guideId = String(guide.id);
       currentGuideIds.add(guideId);
       
+      // Überspringe Benachrichtigungen wenn keine Timestamps vorhanden sind
       const createdAt = guide.created_at ? new Date(guide.created_at) : null;
       const updatedAt = guide.updated_at ? new Date(guide.updated_at) : null;
+      
+      if (!createdAt) {
+        // Guide hat keinen Timestamp - überspringe (alte Guides oder Guides ohne Timestamp)
+        return;
+      }
       
       if (createdAt && createdAt > lastRead) {
         // Neuer Guide
@@ -110,29 +116,35 @@ export function NotificationProvider({ children }) {
       }
     });
 
-    // Prüfe auf gelöschte Guides
-    prevGuideIdsRef.current.forEach(prevId => {
-      if (!currentGuideIds.has(prevId)) {
-        newNotifications.push({
-          id: `guide-deleted-${prevId}`,
-          type: 'guide',
-          action: 'deleted',
-          title: 'Guide gelöscht',
-          message: `Ein Guide wurde gelöscht`,
-          guideId: prevId,
-          timestamp: new Date().toISOString(),
-          read: false
-        });
-      }
-    });
+    // Lösch-Benachrichtigungen für Guides deaktiviert (verursachen Probleme beim Refresh)
+    // prevGuideIdsRef.current.forEach(prevId => {
+    //   if (!currentGuideIds.has(prevId)) {
+    //     newNotifications.push({
+    //       id: `guide-deleted-${prevId}`,
+    //       type: 'guide',
+    //       action: 'deleted',
+    //       title: 'Guide gelöscht',
+    //       message: `Ein Guide wurde gelöscht`,
+    //       guideId: prevId,
+    //       timestamp: new Date().toISOString(),
+    //       read: false
+    //     });
+    //   }
+    // });
 
     // Prüfe auf neue/geänderte Dokumente
     documents.forEach(doc => {
       const docId = String(doc.id);
       currentDocIds.add(docId);
       
+      // Überspringe Benachrichtigungen wenn keine Timestamps vorhanden sind
       const createdAt = doc.created_at ? new Date(doc.created_at) : null;
       const updatedAt = doc.updated_at ? new Date(doc.updated_at) : null;
+      
+      if (!createdAt) {
+        // Dokument hat keinen Timestamp - überspringe (alte Dokumente oder Dokumente ohne Timestamp)
+        return;
+      }
       
       if (createdAt && createdAt > lastRead) {
         // Neues Dokument
@@ -161,29 +173,35 @@ export function NotificationProvider({ children }) {
       }
     });
 
-    // Prüfe auf gelöschte Dokumente
-    prevDocIdsRef.current.forEach(prevId => {
-      if (!currentDocIds.has(prevId)) {
-        newNotifications.push({
-          id: `doc-deleted-${prevId}`,
-          type: 'document',
-          action: 'deleted',
-          title: 'Dokument gelöscht',
-          message: `Ein Dokument wurde gelöscht`,
-          documentId: prevId,
-          timestamp: new Date().toISOString(),
-          read: false
-        });
-      }
-    });
+    // Lösch-Benachrichtigungen für Dokumente deaktiviert (verursachen Probleme beim Refresh)
+    // prevDocIdsRef.current.forEach(prevId => {
+    //   if (!currentDocIds.has(prevId)) {
+    //     newNotifications.push({
+    //       id: `doc-deleted-${prevId}`,
+    //       type: 'document',
+    //       action: 'deleted',
+    //       title: 'Dokument gelöscht',
+    //       message: `Ein Dokument wurde gelöscht`,
+    //       documentId: prevId,
+    //       timestamp: new Date().toISOString(),
+    //       read: false
+    //     });
+    //   }
+    // });
 
     // Prüfe auf neue/geänderte Mitarbeiter
     users.forEach(usr => {
       const userId = String(usr.id);
       currentUserIds.add(userId);
       
+      // Überspringe Benachrichtigungen wenn keine Timestamps vorhanden sind
       const createdAt = usr.created_at ? new Date(usr.created_at) : null;
       const updatedAt = usr.updated_at ? new Date(usr.updated_at) : null;
+      
+      if (!createdAt) {
+        // User hat keinen Timestamp - überspringe (alte User oder User ohne Timestamp)
+        return;
+      }
       
       if (createdAt && createdAt > lastRead) {
         // Neuer Mitarbeiter
@@ -212,45 +230,45 @@ export function NotificationProvider({ children }) {
       }
     });
 
-    // Prüfe auf gelöschte Mitarbeiter
-    prevUserIdsRef.current.forEach(prevId => {
-      if (!currentUserIds.has(prevId)) {
-        newNotifications.push({
-          id: `user-deleted-${prevId}`,
-          type: 'user',
-          action: 'deleted',
-          title: 'Mitarbeiter gelöscht',
-          message: `Ein Mitarbeiter wurde gelöscht`,
-          userId: prevId,
-          timestamp: new Date().toISOString(),
-          read: false
-        });
-      }
-    });
+    // Lösch-Benachrichtigungen für User deaktiviert (verursachen Probleme beim Refresh)
+    // prevUserIdsRef.current.forEach(prevId => {
+    //   if (!currentUserIds.has(prevId)) {
+    //     newNotifications.push({
+    //       id: `user-deleted-${prevId}`,
+    //       type: 'user',
+    //       action: 'deleted',
+    //       title: 'Mitarbeiter gelöscht',
+    //       message: `Ein Mitarbeiter wurde gelöscht`,
+    //       userId: prevId,
+    //       timestamp: new Date().toISOString(),
+    //       read: false
+    //     });
+    //   }
+    // });
 
-    // Prüfe auf Abteilungs-Updates (neue Guides/Dokumente in verschiedenen Abteilungen)
-    const departments = new Set([...guides.map(g => g.department), ...documents.map(d => d.department)]);
-    const lastReadDepartments = JSON.parse(localStorage.getItem('notifications_last_departments') || '[]');
-    departments.forEach(dept => {
-      if (dept && !lastReadDepartments.includes(dept)) {
-        // Prüfe ob es neue Guides/Dokumente in dieser Abteilung gibt
-        const hasNewGuides = guides.some(g => g.department === dept && g.created_at && new Date(g.created_at) > lastRead);
-        const hasNewDocs = documents.some(d => d.department === dept && d.created_at && new Date(d.created_at) > lastRead);
-        
-        if (hasNewGuides || hasNewDocs) {
-          newNotifications.push({
-            id: `dept-updated-${dept}`,
-            type: 'department',
-            action: 'updated',
-            title: 'Abteilung aktualisiert',
-            message: `Abteilung "${dept}" wurde aktualisiert`,
-            department: dept,
-            timestamp: new Date().toISOString(),
-            read: false
-          });
-        }
-      }
-    });
+    // Abteilungs-Benachrichtigungen deaktiviert (benötigen Timestamps)
+    // const departments = new Set([...guides.map(g => g.department), ...documents.map(d => d.department)]);
+    // const lastReadDepartments = JSON.parse(localStorage.getItem('notifications_last_departments') || '[]');
+    // departments.forEach(dept => {
+    //   if (dept && !lastReadDepartments.includes(dept)) {
+    //     // Prüfe ob es neue Guides/Dokumente in dieser Abteilung gibt
+    //     const hasNewGuides = guides.some(g => g.department === dept && g.created_at && new Date(g.created_at) > lastRead);
+    //     const hasNewDocs = documents.some(d => d.department === dept && d.created_at && new Date(d.created_at) > lastRead);
+    //     
+    //     if (hasNewGuides || hasNewDocs) {
+    //       newNotifications.push({
+    //         id: `dept-updated-${dept}`,
+    //         type: 'department',
+    //         action: 'updated',
+    //         title: 'Abteilung aktualisiert',
+    //         message: `Abteilung "${dept}" wurde aktualisiert`,
+    //         department: dept,
+    //         timestamp: new Date().toISOString(),
+    //         read: false
+    //       });
+    //     }
+    //   }
+    // });
 
     // Aktualisiere vorherige IDs
     prevGuideIdsRef.current = currentGuideIds;

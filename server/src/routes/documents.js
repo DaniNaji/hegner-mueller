@@ -21,9 +21,7 @@ router.get('/documents', requireAuth, async (_req, res) => {
       size,
       department,
       category,
-      upload_date AS uploadDate,
-      created_at,
-      updated_at
+      upload_date AS uploadDate
     FROM documents
     ORDER BY id DESC`
   );
@@ -44,8 +42,8 @@ router.post('/documents', requireAdmin, upload.single('file'), async (req, res) 
 
   try {
     const result = await query(
-      `INSERT INTO documents (name, size, department, category, description, upload_date, mime_type, data, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
+      `INSERT INTO documents (name, size, department, category, description, upload_date, mime_type, data)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [name, size, department, category, description, uploadDate, file.mimetype || 'application/octet-stream', file.buffer]
     );
 
@@ -58,9 +56,7 @@ router.post('/documents', requireAdmin, upload.single('file'), async (req, res) 
           size,
           department,
           category,
-          upload_date AS uploadDate,
-          created_at,
-          updated_at
+          upload_date AS uploadDate
         FROM documents
         WHERE id = ?`,
         [insertId]

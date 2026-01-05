@@ -1,9 +1,7 @@
 import mysql from 'mysql2/promise';
 import { env } from '../config/env.js';
-import { queryFallback } from './fallback.js';
 
 let pool;
-let useFallback = false;
 
 try {
   pool = mysql.createPool({
@@ -23,21 +21,23 @@ try {
   pool.getConnection()
     .then(conn => {
       conn.release();
-      console.log('MySQL-Verbindung erfolgreich hergestellt');
+      console.log('✅ MySQL-Verbindung erfolgreich hergestellt');
     })
     .catch(err => {
-      console.error('MySQL-Verbindungsfehler:', err.code || err.message);
-      useFallback = true;
-      console.warn('DB connection failed, falling back to in-memory mock DB.');
+      console.error('❌ KRITISCHER FEHLER: MySQL-Verbindung fehlgeschlagen!');
+      console.error('   Fehler:', err.code || err.message);
+      console.error('   Die Anwendung benötigt MySQL zum Funktionieren.');
+      console.error('   Bitte stellen Sie sicher, dass MySQL läuft und die Konfiguration korrekt ist.');
+      process.exit(1); // Beende die Anwendung, wenn MySQL nicht erreichbar ist
     });
 } catch (err) {
-  console.error('MySQL Pool Creation Error:', err);
-  useFallback = true;
+  console.error('❌ KRITISCHER FEHLER: MySQL Pool konnte nicht erstellt werden!');
+  console.error('   Fehler:', err.message);
+  console.error('   Bitte überprüfen Sie die MySQL-Konfiguration in der .env Datei.');
+  process.exit(1);
 }
 
 export const query = async (text, params) => {
-  if (useFallback) return queryFallback(text, params);
-  
   try {
     let mysqlQuery = text;
     // Convert PostgreSQL-style $1, $2, ... to MySQL-style ?, ?, ...
@@ -62,9 +62,9 @@ export const query = async (text, params) => {
       rowCount: rowCount
     };
   } catch (err) {
-    console.error('MySQL Query Error:', err.message);
-    useFallback = true;
-    console.warn('DB connection failed, falling back to in-memory mock DB.');
-    return queryFallback(text, params);
+    console.error('❌ MySQL Query Fehler:', err.message);
+    console.error('   Query:', text);
+    console.error('   Params:', params);
+    throw err; // Werfe den Fehler weiter, statt auf Fallback zu wechseln
   }
 };

@@ -18,9 +18,7 @@ router.get('/guides', requireAuth, async (_req, res) => {
       department,
       step_details AS stepDetails,
       steps,
-      files,
-      created_at,
-      updated_at
+      files
     FROM guides
     ORDER BY id ASC`
   );
@@ -44,9 +42,7 @@ router.get('/guides/:id', requireAuth, async (req, res) => {
       department,
       step_details AS stepDetails,
       steps,
-      files,
-      created_at,
-      updated_at
+      files
     FROM guides
     WHERE id = ?`,
     [id]
@@ -75,8 +71,8 @@ router.post('/guides', requireAdmin, async (req, res) => {
 
   try {
     const result = await query(
-      `INSERT INTO guides (title, description, category, priority, status, tags, department, step_details, steps, files, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
+      `INSERT INTO guides (title, description, category, priority, status, tags, department, step_details, steps, files)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         title,
         description,
@@ -105,9 +101,7 @@ router.post('/guides', requireAdmin, async (req, res) => {
           department,
           step_details AS stepDetails,
           steps,
-          files,
-          created_at,
-          updated_at
+          files
         FROM guides
         WHERE id = ?`,
         [insertId]
@@ -158,8 +152,7 @@ router.put('/guides/:id', requireAdmin, async (req, res) => {
          department = ?,
          step_details = ?,
          steps = ?,
-         files = ?,
-         updated_at = NOW()
+         files = ?
      WHERE id = ?`,
     [
       next.title,
@@ -190,9 +183,7 @@ router.put('/guides/:id', requireAdmin, async (req, res) => {
       department,
       step_details AS stepDetails,
       steps,
-      files,
-      created_at,
-      updated_at
+      files
     FROM guides
     WHERE id = ?`,
     [id]
