@@ -172,8 +172,8 @@ export function useData() {
 }
 
 export function DataProvider({ children }) {
-  const [guides, setGuides] = useState(MOCK_GUIDES);
-  const [documents, setDocuments] = useState(MOCK_DOCUMENTS);
+  const [guides, setGuides] = useState([]);
+  const [documents, setDocuments] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Alle');
   const [selectedDepartment, setSelectedDepartment] = useState('Alle Abteilungen');

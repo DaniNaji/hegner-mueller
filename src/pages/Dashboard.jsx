@@ -4,6 +4,7 @@ import { useData } from '@/context/DataContext';
 import { BookOpen, Clock, FileText, Search, Plus, Edit, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import CalendarWidget from '@/components/CalendarWidget';
 
 const getPriorityColor = (priority) => {
   switch (priority) {
@@ -56,31 +57,37 @@ export default function Dashboard() {
         </Button>
       </div>
 
-      {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Gesamt Guides</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">{totalGuides}</p>
+      {/* Statistics Cards & Calendar Widget */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">Gesamt Guides</p>
+                  <p className="text-3xl font-bold text-gray-900 mt-2">{totalGuides}</p>
+                </div>
+                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                  <BookOpen className="w-6 h-6 text-blue-600" />
+                </div>
+              </div>
             </div>
-            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-              <BookOpen className="w-6 h-6 text-blue-600" />
-            </div>
-          </div>
-        </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Veröffentlicht</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">{publishedGuides.length}</p>
-            </div>
-            <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-              <TrendingUp className="w-6 h-6 text-green-600" />
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">Veröffentlicht</p>
+                  <p className="text-3xl font-bold text-gray-900 mt-2">{publishedGuides.length}</p>
+                </div>
+                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                  <TrendingUp className="w-6 h-6 text-green-600" />
+                </div>
+              </div>
             </div>
           </div>
         </div>
+        
+        <CalendarWidget />
       </div>
 
       {/* Search Bar */}

@@ -8,6 +8,7 @@ import { env } from './src/config/env.js';
 import { query } from './src/db/pool.js';
 import { ensureSchema } from './src/db/schema.js';
 import { ensureInitialAdmin, ensureInitialGuides } from './src/services/seed.js';
+import { startReminderService } from './src/services/reminderService.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -37,6 +38,9 @@ const start = async () => {
   app.listen(env.port, () => {
     console.log(`Server listening on port ${env.port}`);
   });
+
+  // Starte Erinnerungs-Service
+  startReminderService();
 };
 
 start();

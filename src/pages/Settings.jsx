@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Building2, Bell, Save, Archive, Edit, Trash2, FileText, Clock } from 'lucide-react';
+import { BookOpen, Building2, Bell, Save, Archive, Edit, Trash2, FileText, Clock, CheckSquare, Square } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useData } from '@/context/DataContext';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ export default function Settings() {
   const navigate = useNavigate();
   const { guides, archiveGuide, deleteGuide, publishGuide } = useData();
   const [activeTab, setActiveTab] = useState('guides');
+  const [selectedGuides, setSelectedGuides] = useState([]);
   const [companyData, setCompanyData] = useState({
     name: 'Kreditvermittlung GmbH',
     phone: '+49 123 456789',
@@ -42,6 +43,36 @@ export default function Settings() {
   const handleSaveNotifications = () => {
     console.log('Saving notification settings:', notificationSettings);
     // Hier würde später die API-Anfrage kommen
+  };
+
+  const toggleGuideSelection = (guideId) => {
+    setSelectedGuides(prev => 
+      prev.includes(guideId) 
+        ? prev.filter(id => id !== guideId)
+        : [...prev, guideId]
+    );
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedGuides.length === guides.length) {
+      setSelectedGuides([]);
+    } else {
+      setSelectedGuides(guides.map(g => g.id));
+    }
+  };
+
+  const handleDeleteSelected = () => {
+    if (selectedGuides.length === 0) return;
+    
+    const count = selectedGuides.length;
+    const confirmMessage = count === 1 
+      ? 'Möchten Sie diesen Guide wirklich löschen?'
+      : `Möchten Sie ${count} Guides wirklich löschen?`;
+    
+    if (window.confirm(confirmMessage)) {
+      selectedGuides.forEach(guideId => deleteGuide(guideId));
+      setSelectedGuides([]);
+    }
   };
 
   const tabs = [
@@ -88,14 +119,56 @@ export default function Settings() {
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
         {activeTab === 'guides' && (
           <div>
-            <div className="mb-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-2">Alle Guides verwalten</h2>
-              <p className="text-gray-600">Veröffentlichen, archivieren oder löschen Sie Guides</p>
+            <div className="mb-6 flex items-center justify-between">
+              <div>
+                <h2 className="text-xl font-semibold text-gray-900 mb-2">Alle Guides verwalten</h2>
+                <p className="text-gray-600">Veröffentlichen, archivieren oder löschen Sie Guides</p>
+              </div>
+              {selectedGuides.length > 0 && (
+                <Button
+                  onClick={handleDeleteSelected}
+                  variant="destructive"
+                  className="flex items-center gap-2"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  {selectedGuides.length} {selectedGuides.length === 1 ? 'Guide' : 'Guides'} löschen
+                </Button>
+              )}
             </div>
+
+            {guides.length > 0 && (
+              <div className="mb-4 flex items-center gap-2 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                <button
+                  onClick={toggleSelectAll}
+                  className="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-gray-900"
+                >
+                  {selectedGuides.length === guides.length ? (
+                    <CheckSquare className="w-5 h-5 text-blue-600" />
+                  ) : (
+                    <Square className="w-5 h-5 text-gray-400" />
+                  )}
+                  <span>
+                    {selectedGuides.length === guides.length 
+                      ? 'Alle abwählen' 
+                      : `Alle auswählen (${guides.length})`}
+                  </span>
+                </button>
+              </div>
+            )}
 
             <div className="space-y-3">
               {guides.map((guide) => (
-                <div key={guide.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+                <div key={guide.id} className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+                  <button
+                    onClick={() => toggleGuideSelection(guide.id)}
+                    className="flex-shrink-0"
+                  >
+                    {selectedGuides.includes(guide.id) ? (
+                      <CheckSquare className="w-5 h-5 text-blue-600" />
+                    ) : (
+                      <Square className="w-5 h-5 text-gray-400" />
+                    )}
+                  </button>
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
                       <h3 className="font-medium text-gray-900">{guide.title}</h3>

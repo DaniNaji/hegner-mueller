@@ -6,6 +6,8 @@ import authRoutes from './routes/auth.js';
 import documentsRoutes from './routes/documents.js';
 import guidesRoutes from './routes/guides.js';
 import usersRoutes from './routes/users.js';
+import notificationsRoutes from './routes/notifications.js';
+import calendarRoutes from './routes/calendar.js';
 
 export const createApp = () => {
   const app = express();
@@ -24,6 +26,8 @@ export const createApp = () => {
   app.use('/api', usersRoutes);
   app.use('/api', guidesRoutes);
   app.use('/api', documentsRoutes);
+  app.use('/api/notifications', notificationsRoutes);
+  app.use('/api/calendar', calendarRoutes);
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'NOT_FOUND' });

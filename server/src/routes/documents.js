@@ -3,6 +3,7 @@ import multer from 'multer';
 
 import { query } from '../db/pool.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
+import { createNotification } from './notifications.js';
 
 const router = Router();
 
@@ -61,6 +62,17 @@ router.post('/documents', requireAdmin, upload.single('file'), async (req, res) 
         WHERE id = ?`,
         [insertId]
       );
+      
+      // Erstelle Benachrichtigung
+      await createNotification({
+        type: 'document',
+        action: 'created',
+        title: 'Neues Dokument',
+        message: `"${name}" wurde hochgeladen`,
+        entityId: String(insertId),
+        entityName: name
+      });
+      
       return res.status(201).json({ document: docResult.rows[0] });
     }
     return res.status(500).json({ error: 'INSERT_FAILED' });
@@ -135,6 +147,17 @@ router.delete('/documents/:id', requireAdmin, async (req, res) => {
     }
     
     console.log(`[DELETE] Dokument mit ID ${id} ("${docName}") erfolgreich gelöscht und verifiziert`);
+    
+    // Erstelle Benachrichtigung
+    await createNotification({
+      type: 'document',
+      action: 'deleted',
+      title: 'Dokument gelöscht',
+      message: `"${docName}" wurde gelöscht`,
+      entityId: String(id),
+      entityName: docName
+    });
+    
     res.json({ ok: true, deletedId: id, deletedName: docName });
   } catch (err) {
     console.error('[DELETE] Fehler beim Löschen des Dokuments:', err);

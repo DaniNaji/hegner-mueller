@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 
 import { query } from '../db/pool.js';
 import { requireAdmin } from '../middleware/auth.js';
+import { createNotification } from './notifications.js';
 
 const router = Router();
 
@@ -40,6 +41,17 @@ router.post('/users', requireAdmin, async (req, res) => {
         'SELECT CAST(id AS CHAR) AS id, email, full_name, role, department, created_at FROM users WHERE id = ?',
         [insertId]
       );
+      
+      // Erstelle Benachrichtigung
+      await createNotification({
+        type: 'user',
+        action: 'created',
+        title: 'Neuer Mitarbeiter',
+        message: `"${name}" wurde hinzugefügt`,
+        entityId: String(insertId),
+        entityName: name
+      });
+      
       return res.status(201).json({ user: userResult.rows[0] });
     }
     return res.status(500).json({ error: 'INSERT_FAILED' });
@@ -130,6 +142,18 @@ router.delete('/users/:id', requireAdmin, async (req, res) => {
     }
 
     console.log(`[DELETE User] User mit ID ${id} erfolgreich gelöscht und verifiziert`);
+    
+    // Erstelle Benachrichtigung
+    const userName = userToDelete.full_name || userToDelete.email;
+    await createNotification({
+      type: 'user',
+      action: 'deleted',
+      title: 'Mitarbeiter gelöscht',
+      message: `"${userName}" wurde entfernt`,
+      entityId: String(id),
+      entityName: userName
+    });
+    
     res.json({ ok: true, deletedId: id });
   } catch (err) {
     console.error('[DELETE User] Fehler:', err);

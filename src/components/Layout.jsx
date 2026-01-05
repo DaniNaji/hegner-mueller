@@ -26,7 +26,8 @@ import {
   UserPlus,
   Edit,
   Trash2,
-  RefreshCw
+  RefreshCw,
+  Calendar
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -43,6 +44,7 @@ import { Badge } from '@/components/ui/badge';
 const NAV_ITEMS = [
   { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, adminOnly: false },
   { name: 'Dokumente', path: '/dokumente', icon: FolderOpen, adminOnly: false },
+  { name: 'Kalender', path: '/calendar', icon: Calendar, adminOnly: false },
   { name: 'Neuer Guide', path: '/guide-editor', icon: PlusCircle, adminOnly: true },
   { name: 'Mitarbeiter', path: '/users', icon: Users, adminOnly: true },
   { name: 'Einstellungen', path: '/settings', icon: Settings, adminOnly: true },

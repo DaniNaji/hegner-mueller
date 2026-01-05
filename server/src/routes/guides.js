@@ -2,6 +2,7 @@ import { Router } from 'express';
 
 import { query } from '../db/pool.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
+import { createNotification } from './notifications.js';
 
 const router = Router();
 
@@ -106,6 +107,17 @@ router.post('/guides', requireAdmin, async (req, res) => {
         WHERE id = ?`,
         [insertId]
       );
+      
+      // Erstelle Benachrichtigung
+      await createNotification({
+        type: 'guide',
+        action: 'created',
+        title: 'Neuer Guide',
+        message: `"${title}" wurde erstellt`,
+        entityId: String(insertId),
+        entityName: title
+      });
+      
       return res.status(201).json({ guide: guideResult.rows[0] });
     }
     return res.status(500).json({ error: 'INSERT_FAILED' });
@@ -229,6 +241,17 @@ router.delete('/guides/:id', requireAdmin, async (req, res) => {
     }
     
     console.log(`[DELETE Guide] Guide mit ID ${id} ("${guideTitle}") erfolgreich gelöscht und verifiziert`);
+    
+    // Erstelle Benachrichtigung
+    await createNotification({
+      type: 'guide',
+      action: 'deleted',
+      title: 'Guide gelöscht',
+      message: `"${guideTitle}" wurde gelöscht`,
+      entityId: String(id),
+      entityName: guideTitle
+    });
+    
     res.json({ ok: true, deletedId: id, deletedTitle: guideTitle });
   } catch (err) {
     console.error('[DELETE Guide] Fehler:', err);

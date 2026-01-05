@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from 'r
 import { AuthProvider } from './context/AuthContext.jsx'
 import { DataProvider } from './context/DataContext.jsx'
 import { NotificationProvider } from './context/NotificationContext.jsx'
+import { CalendarProvider } from './context/CalendarContext.jsx'
 import { useAuth } from './context/AuthContext.jsx'
 import Layout from './components/Layout.jsx'
 import Settings from './pages/Settings.jsx'
@@ -12,6 +13,7 @@ import GuideEditor from './pages/GuideEditor.jsx'
 import GuideDetail from './pages/GuideDetail.jsx'
 import DepartmentPage from './pages/DepartmentPage.jsx'
 import Users from './pages/Users.jsx'
+import Calendar from './pages/Calendar.jsx'
 
 const Login = () => (
   <LoginPage />
@@ -104,7 +106,8 @@ function App() {
     <AuthProvider>
       <DataProvider>
         <NotificationProvider>
-          <Router>
+          <CalendarProvider>
+            <Router>
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/*" element={
@@ -113,6 +116,7 @@ function App() {
                   <Routes>
                     <Route path="/dashboard" element={<Dashboard />} />
                     <Route path="/dokumente" element={<Dokumente />} />
+                    <Route path="/calendar" element={<Calendar />} />
                     <Route path="/guide-editor" element={<RequireAdmin><GuideEditor /></RequireAdmin>} />
                     <Route path="/guide/:id" element={<GuideDetail />} />
                     <Route path="/users" element={<RequireAdmin><Users /></RequireAdmin>} />
@@ -130,6 +134,7 @@ function App() {
             } />
           </Routes>
         </Router>
+          </CalendarProvider>
         </NotificationProvider>
       </DataProvider>
     </AuthProvider>
