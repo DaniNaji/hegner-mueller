@@ -107,7 +107,7 @@ export default function Dashboard() {
       {/* Guides Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredGuides.map((guide) => (
-          <div key={guide.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+          <div key={guide.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow flex flex-col">
             <div className="flex items-start justify-between mb-4">
               <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
                 <FileText className="w-5 h-5 text-blue-600" />
@@ -161,7 +161,7 @@ export default function Dashboard() {
 
             <Button
               onClick={() => navigate(`/guide/${guide.id}`)}
-              className="w-full"
+              className="w-full mt-auto"
               variant="default"
             >
               Guide ansehen

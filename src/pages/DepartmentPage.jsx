@@ -140,7 +140,7 @@ export default function DepartmentPage({ department, subDepartment }) {
         ) : (
           <div className="space-y-4">
             {filteredGuides.map((guide) => (
-              <div key={guide.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <div key={guide.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 flex flex-col">
                 <div className="flex items-start justify-between mb-4">
                   <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
                     <FileText className="w-5 h-5 text-blue-600" />
@@ -154,7 +154,7 @@ export default function DepartmentPage({ department, subDepartment }) {
                   <FileText className="w-4 h-4 text-gray-400" />
                   <span className="text-sm text-gray-500">{guide.files} Dateien</span>
                 </div>
-                <Button onClick={() => navigate(`/guide/${guide.id}`)}>
+                <Button onClick={() => navigate(`/guide/${guide.id}`)} className="mt-auto">
                   Guide ansehen
                 </Button>
               </div>
@@ -240,7 +240,7 @@ export default function DepartmentPage({ department, subDepartment }) {
       {filteredGuides.length > 0 ? (
         <div className="space-y-4">
           {filteredGuides.map((guide) => (
-            <div key={guide.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div key={guide.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 flex flex-col">
               <div className="flex items-start justify-between mb-4">
                 <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
                   <FileText className="w-5 h-5 text-blue-600" />
@@ -262,7 +262,7 @@ export default function DepartmentPage({ department, subDepartment }) {
                 <FileText className="w-4 h-4 text-gray-400" />
                 <span className="text-sm text-gray-500">{guide.files} Dateien</span>
               </div>
-              <Button onClick={() => navigate(`/guide/${guide.id}`)}>
+              <Button onClick={() => navigate(`/guide/${guide.id}`)} className="mt-auto">
                 Guide ansehen
               </Button>
             </div>
