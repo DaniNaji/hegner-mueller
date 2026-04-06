@@ -57,6 +57,7 @@ function LoginPage() {
             <label className="block text-sm font-medium text-gray-700 mb-2">E-Mail</label>
             <input
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
@@ -67,6 +68,7 @@ function LoginPage() {
             <label className="block text-sm font-medium text-gray-700 mb-2">Passwort</label>
             <input
               type="password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
@@ -107,7 +109,12 @@ function App() {
       <DataProvider>
         <NotificationProvider>
           <CalendarProvider>
-            <Router>
+            <Router
+              future={{
+                v7_startTransition: true,
+                v7_relativeSplatPath: true,
+              }}
+            >
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/*" element={
